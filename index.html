@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Quiero empezar</title>
+  <meta property="og:title" content="Quiero empezar">
+</head>
+<body>
+  <script>
+    (async function () {
+      const paginaMexico = "https://ofertascalientesmxn.vercel.app/";
+      const paginaPadrao = "https://api.whatsapp.com/send?phone=5219515879637&text=¡Hola!%20Quiero%20participar%20en%20el%20Desafío%20Monster%20y%20ganar%20el%20vaso%20de%201%2C15L%20🥤";
+
+      let destino = paginaPadrao;
+      const consulta = new AbortController();
+      const limite = setTimeout(() => consulta.abort(), 3000);
+
+      try {
+        const resposta = await fetch("https://get.geojs.io/v1/ip/country.json", {
+          signal: consulta.signal,
+          referrerPolicy: "no-referrer"
+        });
+
+        if (resposta.ok) {
+          const dados = await resposta.json();
+
+          if (dados.country === "MX") {
+            destino = paginaMexico;
+          }
+        }
+      } catch {
+        // Se a consulta falhar, usa a página padrão.
+      } finally {
+        clearTimeout(limite);
+      }
+
+      const url = new URL(destino);
+      const chavesOriginais = new Set(url.searchParams.keys());
+
+      // Preserva as UTMs e os demais parâmetros do link de entrada.
+      for (const [chave, valor] of new URLSearchParams(window.location.search)) {
+        if (!chavesOriginais.has(chave)) {
+          url.searchParams.append(chave, valor);
+        }
+      }
+
+      window.location.replace(url.href);
+    })();
+  </script>
+</body>
+</html>
